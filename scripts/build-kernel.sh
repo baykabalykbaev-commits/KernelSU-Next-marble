@@ -104,19 +104,16 @@ if [[ "${ENABLE_SUSFS}" == "true" ]]; then
   # The upstream pipeline only enables KSU_SUSFS and leaves the sub-options at
   # their Kconfig defaults (SUS_PATH and SPOOF_UNAME default to OFF), which is
   # why stock builds lack them. Enable them explicitly before olddefconfig.
+  # MINIMAL set: match the user's known-working kernel (SUS_MOUNT + SUS_KSTAT)
+  # plus the two features we actually need (SUS_PATH + SPOOF_UNAME).
+  # The AUTO_ADD_* / TRY_UMOUNT / SPOOF_CMDLINE_OR_BOOTCONFIG / OPEN_REDIRECT flags
+  # are active-at-boot behaviours and were the likely cause of the early-boot crash
+  # (no adb came up at all) — do NOT force them.
   scripts/config --file "${OUT_DIR}/.config" \
     -e KSU_SUSFS_SUS_PATH \
     -e KSU_SUSFS_SUS_MOUNT \
-    -e KSU_SUSFS_AUTO_ADD_SUS_KSU_DEFAULT_MOUNT \
-    -e KSU_SUSFS_AUTO_ADD_SUS_BIND_MOUNT \
     -e KSU_SUSFS_SUS_KSTAT \
-    -e KSU_SUSFS_TRY_UMOUNT \
-    -e KSU_SUSFS_AUTO_ADD_TRY_UMOUNT_FOR_BIND_MOUNT \
-    -e KSU_SUSFS_SPOOF_UNAME \
-    -e KSU_SUSFS_ENABLE_LOG \
-    -e KSU_SUSFS_HIDE_KSU_SUSFS_SYMBOLS \
-    -e KSU_SUSFS_SPOOF_CMDLINE_OR_BOOTCONFIG \
-    -e KSU_SUSFS_OPEN_REDIRECT || true
+    -e KSU_SUSFS_SPOOF_UNAME || true
 fi
 
 LTO="${LTO:-thin}"
